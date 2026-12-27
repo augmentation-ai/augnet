@@ -1,0 +1,10 @@
+AugNet
+Copyright 2026 Augmentation AI
+
+This product includes software developed by Augmentation AI
+(https://augmentationai.com) licensed under the Apache License, Version 2.0.
+
+See LICENSE for the full license text.
+
+Third-party Rust dependencies are declared in ledger/Cargo.toml and pinned in
+ledger/Cargo.lock. The Go module (go/go.mod) uses only the Go standard library.
