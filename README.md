@@ -1,5 +1,11 @@
 # AugNet (`v0.1.0-alpha`)
 
+[![AugNet v0.1.0-alpha Apache-2.0](https://img.shields.io/badge/AugNet-v0.1.0--alpha%20Apache--2.0-1967ac.svg)](https://github.com/augmentation-ai/augnet/blob/main/LICENSE)
+[![Testnet Only Pre-Audit](https://img.shields.io/badge/Status-Testnet%20Only%20Pre--Audit-1967ac.svg)](https://github.com/augmentation-ai/augnet/blob/main/SECURITY.md)
+[![Verification Briefs](https://img.shields.io/badge/Verification-Briefs-1967ac.svg)](https://augmentationai.com/security/#verification)
+
+[Quick Start](#quick-start-100-offline-verification) | [Architecture](ARCHITECTURE.md) | [Security & Pre-Audit Limits](SECURITY.md) | [License](LICENSE)
+
 **AugNet** is the open-source (Apache-2.0-licensed), post-quantum decentralized internet layer from [Augmentation AI](https://augmentationai.com): multi-hop post-quantum onion routing, self-certifying `*.vpqn` service addresses, zero-port service exposure, signed MCP and web discovery, end-to-end encrypted apps, BLAKE3 content-addressed swarm distribution, federated multiplayer world shards, and a confidential Proof-of-Relay / Proof-of-Useful-Work (PoUW) testnet settlement ledger.
 
 > **Status (`v0.1.0-alpha` -- Pre-External-Audit Testnet Preview):**
