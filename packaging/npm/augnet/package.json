@@ -1,0 +1,18 @@
+{
+  "name": "augnet",
+  "version": "0.1.0-alpha.1",
+  "description": "AugNet: testnet-only, MAINNET_ENABLED=false, pre-external-audit. Requires Python 3.9+.",
+  "license": "Apache-2.0",
+  "repository": "github:augmentation-ai/augnet",
+  "bin": {
+    "augnet": "bin/augnet.js"
+  },
+  "files": [
+    "bin",
+    "launcher.py",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,80 @@
+name: Testnet desktop archives
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v0.1.0-alpha"]
+permissions:
+  contents: read
+env:
+  MAINNET_ENABLED: "false"
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, target: x86_64-unknown-linux-gnu}
+          - {os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu}
+          - {os: macos-15, target: aarch64-apple-darwin}
+          - {os: macos-15-intel, target: x86_64-apple-darwin}
+          - {os: windows-2022, target: x86_64-pc-windows-msvc}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version-file: go/go.mod
+          cache: false
+      - name: Build and verify testnet binaries
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          [[ $MAINNET_ENABLED == false ]]
+          [[ $(rustc +stable -vV | awk '/^host:/ {print $2}') == "$TARGET" ]]
+          root="augnet-v0.1.0-alpha-$TARGET"
+          mkdir "$root" out
+          ext=""
+          if [[ $TARGET == *windows* ]]; then ext=.exe; fi
+          (cd go && go test ./... && CGO_ENABLED=0 go build -trimpath -o "../$root/augnet$ext" ./cmd/augnet)
+          cargo +stable test --locked --manifest-path ledger/Cargo.toml
+          cargo +stable build --release --locked --manifest-path ledger/Cargo.toml --bin augnet-ledger
+          cp "ledger/target/release/augnet-ledger$ext" LICENSE NOTICE README.md "$root/"
+          "./$root/augnet$ext" version | grep -F 'MAINNET_ENABLED=false'
+          "./$root/augnet-ledger$ext" info | python3 -c 'import json,sys; sys.exit(json.load(sys.stdin)["mainnet_enabled"] is not False)'
+          if [[ -n $ext ]]; then
+            python3 -m zipfile -c "out/$root.zip" "$root"
+          else
+            COPYFILE_DISABLE=1 tar -czf "out/$root.tar.gz" "$root"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
+  checksums:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: desktop-*
+          path: out
+          merge-multiple: true
+      - working-directory: out
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(augnet-v0.1.0-alpha-*.tar.gz augnet-v0.1.0-alpha-*.zip)
+          [[ ${#files[@]} == 5 ]]
+          sha256sum "${files[@]}" > SHA256SUMS
+          sha256sum --strict -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: testnet-v0.1.0-alpha-review
+          path: out/*
+          if-no-files-found: error
