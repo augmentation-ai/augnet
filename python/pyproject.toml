@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "augnet"
+version = "0.1.0a1"
+authors = [{name = "Augmentation AI"}]
+readme = "README.md"
+description = "AugNet: testnet-only, MAINNET_ENABLED=false, pre-external-audit. Verified native CLI launcher."
+requires-python = ">=3.9"
+license = "Apache-2.0"
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/augmentation-ai/augnet"
+
+[project.scripts]
+augnet = "augnet.cli:main"
+
+
+[tool.setuptools.packages.find]
+where = ["src"]
